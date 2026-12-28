@@ -2,6 +2,8 @@
 
 A full-stack college event discovery, seat booking, and host management platform built with **React + Vite + Tailwind CSS** and **Supabase (Postgres, Auth, Row Level Security)**.
 
+**Live Demo:** https://events-hub-theta.vercel.app
+
 ## Features
 - **Separate Student & Host Auth Portals** (`/student/login`, `/student/signup`, `/host/login`, `/host/signup`) with email confirmation redirect handling (`/auth/callback`) and role-based routing.
 - **Role Security Enforced in Postgres** — `profiles.role` (`student`, `host_pending`, `host`, `admin`) can only be set to `student` or `host_pending` on signup; client updates cannot modify `role`.
@@ -34,6 +36,18 @@ A full-stack college event discovery, seat booking, and host management platform
 - **`announcements` & `notifications`**: Inserting an announcement fires an `AFTER INSERT` trigger that fans out notification rows to every student with a confirmed registration on that event.
 - **Row Level Security (RLS)** is enabled on all 5 tables; `events_with_stats` computes `seats_left`, `confirmed_count`, and `checked_in_count` via `SECURITY DEFINER` helpers without leaking private student emails or phones.
 
+## Screenshots
+Capture these pages to showcase in your portfolio or GitHub README:
+1. **Home Page** (`/`) — Hero, search bar, category chips, featured upcoming events.
+2. **Browse Events** (`/events`) — Card grid with search, category filters, and seats left.
+3. **Event Details** (`/events/:id`) — Banner, description, seats progress bar, deadline, announcements, and Register button.
+4. **Student My Passes** (`/student/passes`) — Stat cards, All/Upcoming/Past tabs, and printable QR code pass modal.
+5. **Host Dashboard** (`/host/dashboard`) — Analytics cards (total events, upcoming, registrations, seats filled %, attendance rate).
+6. **Host Event Form & My Events** (`/host/events`, `/host/events/new`) — Create/edit form, publish toggle, delete confirmation.
+7. **Event Registrations & Check-In** (`/host/events/:id/registrations`) — Roster table, QR check-in bar, announcement box, and CSV export.
+8. **Admin Host Approvals** (`/admin/hosts`) — Approve/reject pending host accounts.
+9. **Mobile View** — Responsive sidebar drawer and single-column event cards.
+
 ## Deployment (Vercel / Netlify)
 1. Push this repo to GitHub (`.env` is gitignored).
 2. Import into **Vercel** or **Netlify**:
@@ -46,4 +60,4 @@ A full-stack college event discovery, seat booking, and host management platform
 4. In **Supabase Dashboard → Authentication → URL Configuration**:
    - Set **Site URL** to your deployed URL (e.g. `https://your-app.vercel.app`).
    - Add `https://your-app.vercel.app/auth/callback` and `http://localhost:5173/auth/callback` to **Redirect URLs**.
-5. For SPA routing on Vercel/Netlify, add a rewrite so all paths serve `index.html`.
+5. SPA routing rewrites are already included (`vercel.json` for Vercel and `public/_redirects` for Netlify).
