@@ -51,7 +51,7 @@ export function AuthCallbackPage() {
         const profile = await fetchProfile(session.user.id);
         if (!active) return;
 
-        toast.success('Email confirmed! Welcome to MRDU Portal.');
+        toast.success('Email confirmed! Welcome to Events Hub.');
         navigate(getHomeRouteForRole(profile?.role), { replace: true });
       } catch (err) {
         if (active) setError(err.message || 'Could not complete email confirmation.');

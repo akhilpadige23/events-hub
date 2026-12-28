@@ -1,4 +1,4 @@
-# MRDU Portal (CampusEvents)
+# Events Hub
 
 A full-stack college event discovery, seat booking, and host management platform built with **React + Vite + Tailwind CSS** and **Supabase (Postgres, Auth, Row Level Security)**.
 

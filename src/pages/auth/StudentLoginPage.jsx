@@ -114,7 +114,7 @@ export function StudentLoginPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@mrdu.edu.in"
+            placeholder="you@college.edu"
             className="input"
           />
         </div>

@@ -61,7 +61,7 @@ export function StudentDashboardPage() {
             </h1>
             <p className="text-sm text-text-secondary">
               {profile?.student_id ? `${profile.student_id} · ` : ''}
-              {profile?.department || 'MRDU Student'}
+              {profile?.department || 'Student'}
               {profile?.year ? ` · ${profile.year}` : ''}
             </p>
           </div>

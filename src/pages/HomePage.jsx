@@ -89,7 +89,7 @@ export function HomePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center space-y-6">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" />
-            All MRDU Campus Events in One Place
+            All Campus Events in One Place
           </div>
 
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-text-primary leading-tight">
@@ -244,8 +244,8 @@ export function HomePage() {
       </section>
 
       <footer className="border-t border-border bg-white py-6 px-4 text-center text-xs text-text-muted">
-        © {new Date().getFullYear()} {PORTAL_CONFIG.appName} ({PORTAL_CONFIG.subName}). Built for
-        MRDU students, clubs, and departments.
+        © {new Date().getFullYear()} {PORTAL_CONFIG.appName}. Built for students, clubs, and
+        departments.
       </footer>
     </div>
   );

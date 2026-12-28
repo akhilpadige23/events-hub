@@ -84,7 +84,7 @@ export function HostSignupPage() {
       portalType="host"
       mode="signup"
       title="Apply for a Host Account"
-      subtitle="For clubs, departments, student bodies, and faculty organizing MRDU events."
+      subtitle="For clubs, departments, student bodies, and faculty organizing campus events."
     >
       <div className="rounded-xl border border-border bg-surface-dim p-3 flex items-start gap-2.5 text-xs text-text-secondary">
         <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
@@ -144,7 +144,7 @@ export function HostSignupPage() {
             autoComplete="email"
             value={form.email}
             onChange={update('email')}
-            placeholder="codingclub@mrdu.edu.in"
+            placeholder="codingclub@college.edu"
             className="input"
           />
         </div>
@@ -160,7 +160,7 @@ export function HostSignupPage() {
               required
               value={form.organization_name}
               onChange={update('organization_name')}
-              placeholder="e.g. MRDU Coding Club"
+              placeholder="e.g. Coding Club"
               className="input"
             />
           </div>

@@ -12,7 +12,8 @@ const FALLBACK_IMAGES = {
 export function EventCard({ event }) {
   const seatsLeft = event.seats_left ?? Math.max(0, (event.total_seats || 0) - (event.confirmed_count || 0));
   const isFull = seatsLeft <= 0;
-  const imgSrc = event.image_url || FALLBACK_IMAGES[event.category] || FALLBACK_IMAGES.Technical;
+  const fallbackImg = FALLBACK_IMAGES[event.category] || FALLBACK_IMAGES.Technical;
+  const imgSrc = event.image_url || fallbackImg;
 
   const formattedDate = event.event_date
     ? new Date(`${event.event_date}T00:00:00`).toLocaleDateString('en-IN', {
@@ -28,6 +29,11 @@ export function EventCard({ event }) {
         <img
           src={imgSrc}
           alt={event.title}
+          onError={(e) => {
+            if (e.currentTarget.src !== fallbackImg) {
+              e.currentTarget.src = fallbackImg;
+            }
+          }}
           className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
           loading="lazy"
         />

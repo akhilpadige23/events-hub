@@ -118,7 +118,7 @@ export function HostLoginPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="club@mrdu.edu.in"
+            placeholder="club@college.edu"
             className="input"
           />
         </div>

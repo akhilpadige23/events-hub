@@ -1,9 +1,9 @@
 /**
- * Central configuration constants for MRDU Portal (CampusEvents).
+ * Central configuration constants for Events Hub.
  */
 export const PORTAL_CONFIG = {
-  appName: 'MRDU Portal',
-  subName: 'CampusEvents',
+  appName: 'Events Hub',
+  subName: '',
   collegeEmailDomain: 'mrdu.edu.in',
   enforceCollegeDomain: import.meta.env.VITE_ENFORCE_COLLEGE_DOMAIN === 'true',
   categories: ['Technical', 'Cultural', 'Sports', 'Workshops', 'Clubs'],

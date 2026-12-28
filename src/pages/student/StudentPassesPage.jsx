@@ -125,7 +125,7 @@ export function StudentPassesPage() {
     win.document.write(`
       <html>
         <head>
-          <title>MRDU Portal Event Pass</title>
+          <title>Events Hub Event Pass</title>
           <style>
             body { font-family: Inter, system-ui, sans-serif; padding: 24px; color: #0f172a; }
             .pass-box { border: 2px dashed #e2e8f0; border-radius: 16px; padding: 24px; text-align: center; max-width: 360px; margin: 0 auto; }
@@ -359,7 +359,7 @@ export function StudentPassesPage() {
 
             <div ref={printRef} className="text-center space-y-3 pt-2">
               <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                MRDU Portal · Event Pass
+                Events Hub · Event Pass
               </p>
               <h2 className="font-display text-lg font-bold text-text-primary leading-snug">
                 {selectedPass.events?.title}

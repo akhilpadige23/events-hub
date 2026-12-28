@@ -67,7 +67,7 @@ export function StudentSignupPage() {
 
       // If Supabase has email confirmation disabled, user gets a session immediately
       if (data.session) {
-        toast.success('Student account created! Welcome to MRDU Portal.');
+        toast.success('Student account created! Welcome to Events Hub.');
         navigate('/student/dashboard', { replace: true });
       } else {
         toast.success('Account created! Please check your email to confirm.');
@@ -139,7 +139,7 @@ export function StudentSignupPage() {
               required
               value={form.student_id}
               onChange={update('student_id')}
-              placeholder="e.g. 23MRDU1042"
+              placeholder="e.g. 23CS1042"
               className="input uppercase"
             />
           </div>

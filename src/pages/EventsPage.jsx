@@ -75,7 +75,7 @@ export function EventsPage() {
         <div>
           <h1 className="font-display text-2xl font-bold text-text-primary">Upcoming Events</h1>
           <p className="text-sm text-text-secondary">
-            Showing published upcoming events across MRDU. Past events are automatically hidden.
+            Showing published upcoming events. Past events are automatically hidden.
           </p>
         </div>
         <span className="text-xs font-medium text-text-muted">

@@ -203,7 +203,7 @@ export function HostEventRegistrationsPage() {
                 type="text"
                 value={checkInCode}
                 onChange={(e) => setCheckInCode(e.target.value)}
-                placeholder="Enter Pass QR code (e.g. MRDU-...) or Registration ID"
+                placeholder="Enter Pass QR code or Registration ID"
                 className="input py-2 text-xs font-mono"
               />
               <button type="submit" disabled={checkingIn} className="btn-primary py-2 px-4 text-xs shrink-0">
