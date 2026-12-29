@@ -18,7 +18,7 @@ A full-stack college event discovery, seat booking, and host management platform
    ```
 2. Copy `.env.example` to `.env` and fill in your Supabase publishable (`anon`) key:
    ```env
-   VITE_SUPABASE_URL=https://yategpzljcpeyinpavoa.supabase.co
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
    VITE_SUPABASE_ANON_KEY=your_publishable_anon_key
    VITE_ENFORCE_COLLEGE_DOMAIN=false
    ```

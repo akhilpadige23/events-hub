@@ -1,5 +1,5 @@
 -- =============================================================================
--- MRDU Portal (CampusEvents) — Initial Schema, Triggers, Functions & RLS
+-- Events Hub — Initial Schema, Triggers, Functions & RLS
 -- File: supabase/migrations/001_initial_schema.sql
 --
 -- Run this entire script in: Supabase Dashboard -> SQL Editor -> New Query
@@ -62,7 +62,7 @@ create table if not exists public.registrations (
   event_id uuid not null references public.events(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   status text not null default 'confirmed' check (status in ('confirmed', 'cancelled')),
-  qr_code text not null unique default ('MRDU-' || upper(encode(gen_random_bytes(8), 'hex'))),
+  qr_code text not null unique default ('EH-' || upper(encode(gen_random_bytes(8), 'hex'))),
   checked_in boolean not null default false,
   checked_in_at timestamptz,
   registered_at timestamptz not null default now(),

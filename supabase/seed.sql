@@ -1,5 +1,5 @@
 -- =============================================================================
--- MRDU Portal (CampusEvents) — Seed Data (6 Realistic Future Events)
+-- Events Hub — Seed Data (6 Realistic Future Events)
 -- File: supabase/seed.sql
 --
 -- INSTRUCTIONS:
@@ -43,7 +43,7 @@ from host_ref h
 cross join (
   values
     (
-      'MRDU HackSprint 2027 — 24hr Hackathon',
+      'Events Hub HackSprint 2027 — 24hr Hackathon',
       'Team up to build real-world campus solutions across AI, Web, FinTech, and Sustainability. Mentors from industry, snacks provided, and prizes worth ₹75,000 for top teams.',
       'Technical',
       current_date + interval '18 days',
@@ -56,7 +56,7 @@ cross join (
     ),
     (
       'Rhythm & Raag: Annual Cultural Night',
-      'An evening celebrating music, classical dance, band battles, and theatrical performances by MRDU students. Open to all departments — grab your seat early!',
+      'An evening celebrating music, classical dance, band battles, and theatrical performances by campus students. Open to all departments — grab your seat early!',
       'Cultural',
       current_date + interval '25 days',
       '17:30'::time,
@@ -72,7 +72,7 @@ cross join (
       'Sports',
       current_date + interval '12 days',
       '07:30'::time,
-      'MRDU Sports Complex — Turf 1',
+      'Campus Sports Complex — Turf 1',
       (current_date + interval '10 days')::timestamptz + interval '20 hours',
       80,
       'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',

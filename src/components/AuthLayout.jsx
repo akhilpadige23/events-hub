@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 /**
- * Clean centered auth card layout matching screen.png aesthetic.
+ * Clean centered auth card layout.
  */
 export function AuthLayout({ title, subtitle, portalType = 'student', mode = 'login', children }) {
   const isHost = portalType === 'host';
