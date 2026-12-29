@@ -13,19 +13,19 @@ import {
   Ticket,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getEventFallbackImage, getLocalDateString } from '../lib/events';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationsContext';
 import { useToast } from '../contexts/ToastContext';
 import { AppShell } from '../components/AppShell';
 import { BrandLogo } from '../components/BrandLogo';
 import { ROLES } from '../config/portal';
 
-const FALLBACK_BANNER =
-  'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80';
-
 export function EventDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, user, role } = useAuth();
+  const { refreshNotifications } = useNotifications();
   const toast = useToast();
 
   const [event, setEvent] = useState(null);
@@ -33,6 +33,8 @@ export function EventDetailsPage() {
   const [existingReg, setExistingReg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
+  const [bannerSrc, setBannerSrc] = useState('');
+  const [bannerFailed, setBannerFailed] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -45,7 +47,12 @@ export function EventDetailsPage() {
         .order('created_at', { ascending: false }),
     ]);
 
-    if (evRes.data) setEvent(evRes.data);
+    if (evRes.data) {
+      setEvent(evRes.data);
+      const fallback = getEventFallbackImage(evRes.data.category);
+      setBannerSrc(evRes.data.image_url || fallback);
+      setBannerFailed(false);
+    }
     if (annRes.data) setAnnouncements(annRes.data);
 
     if (user?.id) {
@@ -88,6 +95,7 @@ export function EventDetailsPage() {
     setExistingReg(data);
     toast.success(`Seat confirmed! Pass ID: ${data.qr_code}`);
     loadData();
+    refreshNotifications();
   };
 
   const renderContent = () => {
@@ -115,9 +123,10 @@ export function EventDetailsPage() {
       );
     }
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString(0);
     const isPastEvent = event.event_date < today;
     const isDeadlinePassed = new Date(event.registration_deadline).getTime() < Date.now();
+    const fallbackBanner = getEventFallbackImage(event.category);
     const seatsLeft = event.seats_left ?? Math.max(0, event.total_seats - (event.confirmed_count || 0));
     const isFull = seatsLeft <= 0;
     const isRegistered = existingReg?.status === 'confirmed';
@@ -202,13 +211,22 @@ export function EventDetailsPage() {
 
         {/* Banner */}
         <div className="card overflow-hidden">
-          <div className="relative h-56 sm:h-72 lg:h-80 bg-surface-container">
-            <img
-              src={event.image_url || FALLBACK_BANNER}
-              alt={event.title}
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent" />
+          <div className="relative h-56 sm:h-72 lg:h-80 bg-gradient-to-br from-slate-900 via-slate-800 to-primary/80">
+            {!bannerFailed && bannerSrc && (
+              <img
+                src={bannerSrc}
+                alt={event.title}
+                onError={() => {
+                  if (bannerSrc !== fallbackBanner) {
+                    setBannerSrc(fallbackBanner);
+                  } else {
+                    setBannerFailed(true);
+                  }
+                }}
+                className="h-full w-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 text-white space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold">

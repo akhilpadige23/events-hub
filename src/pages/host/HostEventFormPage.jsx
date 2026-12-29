@@ -5,6 +5,7 @@ import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { supabase } from '../../lib/supabase';
+import { getLocalDateString } from '../../lib/events';
 import { PORTAL_CONFIG } from '../../config/portal';
 
 function toDatetimeLocal(iso) {
@@ -37,6 +38,12 @@ export function HostEventFormPage() {
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  const today = getLocalDateString(0);
+  const deadlineDate = form.registration_deadline ? form.registration_deadline.split('T')[0] : '';
+  const deadlineAfterEvent = Boolean(form.event_date && deadlineDate && deadlineDate > form.event_date);
+  const eventDateInPast = Boolean(!isEditing && form.event_date && form.event_date < today);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -70,17 +77,19 @@ export function HostEventFormPage() {
     load();
   }, [id, isEditing, user?.id, navigate, toast]);
 
-  const update = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const update = (field) => (e) => {
+    const value = e.target.value;
+    if (field === 'image_url') setPreviewFailed(false);
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
 
   const validate = () => {
     if (form.title.trim().length < 3) return 'Event title must be at least 3 characters.';
     if (!form.event_date) return 'Please choose an event date.';
-    const today = new Date().toISOString().split('T')[0];
     if (!isEditing && form.event_date < today) return 'Event date must be today or in the future.';
     if (!form.venue.trim()) return 'Please enter the venue.';
     if (Number(form.total_seats) <= 0) return 'Total seats must be greater than 0.';
     if (!form.registration_deadline) return 'Please set a registration deadline.';
-    const deadlineDate = form.registration_deadline.split('T')[0];
     if (deadlineDate > form.event_date) {
       return 'Registration deadline must be on or before the event date.';
     }
@@ -221,10 +230,20 @@ export function HostEventFormPage() {
               <input
                 type="date"
                 required
+                min={isEditing ? undefined : today}
                 value={form.event_date}
                 onChange={update('event_date')}
-                className="input"
+                className={`input ${eventDateInPast ? 'border-red-400 focus:border-red-500' : ''}`}
               />
+              {eventDateInPast ? (
+                <p className="mt-1 text-xs text-red-600">
+                  Event date must be today ({today}) or later.
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-text-muted">
+                  Choose when the event takes place.
+                </p>
+              )}
             </div>
             <div>
               <label className="label">Start Time</label>
@@ -255,10 +274,22 @@ export function HostEventFormPage() {
               <input
                 type="datetime-local"
                 required
+                max={form.event_date ? `${form.event_date}T23:59` : undefined}
                 value={form.registration_deadline}
                 onChange={update('registration_deadline')}
-                className="input"
+                className={`input ${deadlineAfterEvent ? 'border-red-400 focus:border-red-500' : ''}`}
               />
+              {deadlineAfterEvent ? (
+                <p className="mt-1 text-xs text-red-600">
+                  Deadline must be on or before {form.event_date}.
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-text-muted">
+                  {form.event_date
+                    ? `Must be on or before ${form.event_date} (23:59).`
+                    : 'Must be on or before the event date.'}
+                </p>
+              )}
             </div>
           </div>
 
@@ -272,15 +303,19 @@ export function HostEventFormPage() {
               className="input"
             />
             {form.image_url && (
-              <div className="mt-2 h-36 rounded-xl overflow-hidden border border-border bg-surface-container">
-                <img
-                  src={form.image_url}
-                  alt="Banner preview"
-                  className="h-full w-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
+              <div className="mt-2 h-36 rounded-xl overflow-hidden border border-border bg-gradient-to-br from-slate-800 via-slate-700 to-primary/70 flex items-center justify-center">
+                {!previewFailed ? (
+                  <img
+                    src={form.image_url}
+                    alt="Banner preview"
+                    className="h-full w-full object-cover"
+                    onError={() => setPreviewFailed(true)}
+                  />
+                ) : (
+                  <p className="px-4 text-center text-xs text-white/90">
+                    Could not load this image URL. A clean fallback banner will be shown on event cards and details.
+                  </p>
+                )}
               </div>
             )}
           </div>

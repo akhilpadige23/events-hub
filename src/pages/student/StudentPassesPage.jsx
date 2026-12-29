@@ -16,13 +16,16 @@ import {
   Loader2,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { computeStudentPassStats, getLocalDateString } from '../../lib/events';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotifications } from '../../contexts/NotificationsContext';
 import { useToast } from '../../contexts/ToastContext';
 import { AppShell } from '../../components/AppShell';
 import { PORTAL_CONFIG } from '../../config/portal';
 
 export function StudentPassesPage() {
   const { user, profile } = useAuth();
+  const { refreshNotifications } = useNotifications();
   const toast = useToast();
   const printRef = useRef(null);
 
@@ -39,7 +42,7 @@ export function StudentPassesPage() {
   const loadData = async () => {
     if (!user?.id) return;
     setLoading(true);
-    const today = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateString(0);
 
     const [regRes, openRes] = await Promise.all([
       supabase
@@ -52,7 +55,7 @@ export function StudentPassesPage() {
         .from('events_with_stats')
         .select('id', { count: 'exact', head: true })
         .eq('status', 'published')
-        .gte('event_date', today),
+        .gte('event_date', todayStr),
     ]);
 
     if (!regRes.error && regRes.data) setRegistrations(regRes.data);
@@ -62,23 +65,18 @@ export function StudentPassesPage() {
 
   useEffect(() => {
     loadData();
+    const handleFocus = () => loadData();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const today = new Date().toISOString().split('T')[0];
-  const in30Days = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
+  const today = getLocalDateString(0);
 
-  const stats = useMemo(() => {
-    const upcoming30 = registrations.filter((r) => {
-      const d = r.events?.event_date;
-      return d && d >= today && d <= in30Days;
-    }).length;
-    return {
-      confirmed: registrations.length,
-      upcoming30,
-      openEvents: openEventsCount,
-    };
-  }, [registrations, openEventsCount, today, in30Days]);
+  const stats = useMemo(
+    () => computeStudentPassStats(registrations, openEventsCount),
+    [registrations, openEventsCount]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -112,6 +110,7 @@ export function StudentPassesPage() {
     toast.success(`Pass for "${pass.events?.title}" cancelled.`);
     if (selectedPass?.id === pass.id) setSelectedPass(null);
     loadData();
+    refreshNotifications();
   };
 
   const handlePrintPass = () => {

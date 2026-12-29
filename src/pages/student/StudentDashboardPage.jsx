@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Ticket, CalendarDays, Compass, ArrowRight } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { computeStudentPassStats, getLocalDateString } from '../../lib/events';
 import { EventCard } from '../../components/EventCard';
 
 export function StudentDashboardPage() {
@@ -11,12 +12,14 @@ export function StudentDashboardPage() {
   const [stats, setStats] = useState({ confirmed: 0, upcoming30: 0, openEvents: 0 });
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    async function load() {
+  const loadDashboard = useCallback(
+    async (isActive = () => true) => {
       if (!user?.id) return;
-      const today = new Date().toISOString().split('T')[0];
-      const in30 = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
+      setLoading(true);
+      setLoadError('');
+      const today = getLocalDateString(0);
 
       const [eventsRes, regsRes] = await Promise.all([
         supabase
@@ -32,24 +35,33 @@ export function StudentDashboardPage() {
           .eq('status', 'confirmed'),
       ]);
 
+      if (!isActive()) return;
+
+      if (eventsRes.error || regsRes.error) {
+        setLoadError('Could not load the latest pass counts. Please refresh.');
+      }
+
       const allOpen = eventsRes.data || [];
       const confirmedRegs = regsRes.data || [];
-      const upcoming30Count = confirmedRegs.filter((r) => {
-        const d = r.events?.event_date;
-        return d && d >= today && d <= in30;
-      }).length;
 
-      setStats({
-        confirmed: confirmedRegs.length,
-        upcoming30: upcoming30Count,
-        openEvents: allOpen.length,
-      });
+      setStats(computeStudentPassStats(confirmedRegs, allOpen.length));
       setUpcomingEvents(allOpen.slice(0, 3));
       setLoading(false);
-    }
+    },
+    [user?.id]
+  );
 
-    load();
-  }, [user?.id]);
+  useEffect(() => {
+    let active = true;
+    loadDashboard(() => active);
+
+    const handleFocus = () => loadDashboard(() => active);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [loadDashboard]);
 
   return (
     <AppShell pageTitle="Student Dashboard">
@@ -70,6 +82,12 @@ export function StudentDashboardPage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+
+        {loadError && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+            {loadError}
+          </div>
+        )}
 
         {/* Stat cards */}
         <div className="grid sm:grid-cols-3 gap-4">

@@ -1,34 +1,14 @@
 import { useEffect, useState, useRef } from 'react';
 import { Bell, CheckCheck } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationsContext';
 
 export function NotificationBell() {
   const { user } = useAuth();
+  const { items, unreadCount, loading, refreshNotifications, markRead, markAllRead } =
+    useNotifications();
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
   const wrapperRef = useRef(null);
-
-  const unreadCount = items.filter((n) => !n.read).length;
-
-  const loadNotifications = async () => {
-    if (!user?.id || !isSupabaseConfigured) return;
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(15);
-    if (!error && data) setItems(data);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadNotifications();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -36,24 +16,18 @@ export function NotificationBell() {
         setOpen(false);
       }
     }
-    if (open) document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    function handleKey(e) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    if (open) {
+      document.addEventListener('mousedown', handleOutside);
+      document.addEventListener('keydown', handleKey);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, [open]);
-
-  const markRead = async (id) => {
-    await supabase.from('notifications').update({ read: true }).eq('id', id);
-    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  };
-
-  const markAllRead = async () => {
-    if (!user?.id || unreadCount === 0) return;
-    await supabase
-      .from('notifications')
-      .update({ read: true })
-      .eq('user_id', user.id)
-      .eq('read', false);
-    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
 
   if (!user) return null;
 
@@ -64,10 +38,11 @@ export function NotificationBell() {
         onClick={() => {
           const next = !open;
           setOpen(next);
-          if (next) loadNotifications();
+          if (next) refreshNotifications();
         }}
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-text-secondary hover:bg-surface-container hover:text-text-primary transition"
         aria-label="Notifications"
+        aria-expanded={open}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
@@ -94,7 +69,7 @@ export function NotificationBell() {
           </div>
 
           <div className="max-h-80 overflow-y-auto divide-y divide-border-subtle">
-            {loading ? (
+            {loading && items.length === 0 ? (
               <div className="p-4 text-center text-xs text-text-muted">Loading...</div>
             ) : items.length === 0 ? (
               <div className="p-6 text-center text-xs text-text-muted">
